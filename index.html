@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Όροι Δόμησης Εκτός Σχεδίου — Ν.4759/2020</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0d0f14; --surface:#161920; --surface2:#1e222d; --surface3:#252a38;
+    --border:#2a2f3d; --border2:#353c52;
+    --accent:#3d8bff; --accent2:#5ba3ff; --accent-glow:rgba(61,139,255,.15);
+    --green:#2ecc71; --green-dim:rgba(46,204,113,.12);
+    --red:#e74c3c; --red-dim:rgba(231,76,60,.12);
+    --yellow:#f39c12; --yellow-dim:rgba(243,156,18,.12);
+    --orange:#e67e22;
+    --text:#e8eaf0; --text2:#9aa3b8; --text3:#5d6480;
+    --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:16px;height:56px;position:sticky;top:0;z-index:100}
+  .topbar-logo{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+  .tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 24px;gap:2px;overflow-x:auto}
+  .tab{padding:10px 20px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+  .tab:hover{color:var(--text2)}.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .main{max-width:1400px;margin:0 auto;padding:28px 24px}
+  .panel{display:none}.panel.active{display:block}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px}
+  .card-header{padding:13px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface2)}
+  .card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text2)}
+  .card-body{padding:20px}
+  .field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+  label{display:block;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+  input[type="number"],input[type="text"],select{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:5px;color:var(--text);font-family:var(--mono);font-size:14px;padding:8px 12px;outline:none;transition:border .2s,box-shadow .2s}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+  select option{background:var(--surface2)}
+  .field-hint{font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--mono)}
+  .field-err{font-size:10px;color:var(--red);margin-top:3px;font-family:var(--mono);display:none}
+  .inp-err{border-color:var(--red)!important;box-shadow:0 0 0 2px var(--red-dim)!important}
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .result-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 16px}
+  .result-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px}
+  .result-value{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--text)}
+  .result-value.big{font-size:22px;color:var(--accent2)}
+  .result-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+  .status-banner{border-radius:6px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px}
+  .status-banner.ok{background:var(--green-dim);border:1px solid rgba(46,204,113,.2)}
+  .status-banner.err{background:var(--red-dim);border:1px solid rgba(231,76,60,.2)}
+  .status-banner.warn{background:rgba(230,126,34,.12);border:1px solid rgba(230,126,34,.3)}
+  .status-icon{font-size:18px;line-height:1;flex-shrink:0}
+  .status-title{font-weight:600;font-size:13px}
+  .status-desc{font-size:11px;margin-top:2px;opacity:.85;font-family:var(--mono)}
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:var(--surface2);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border2);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text2)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--surface2)}
+  td.mono{font-family:var(--mono);font-size:12px;color:var(--text)}
+  td.hi{color:var(--accent2);font-weight:600;font-family:var(--mono)}
+  td.green{color:var(--green)}td.red{color:var(--red)}td.yellow{color:var(--yellow)}td.orange{color:var(--orange)}
+  .row-group td{background:var(--surface2);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:6px 12px}
+  .search-box{position:relative;margin-bottom:14px}
+  .search-box input{padding-left:36px;font-family:var(--sans)}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3)}
+  .formula-box{background:var(--surface2);border:1px solid var(--border2);border-left:3px solid var(--accent);border-radius:4px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--accent2);margin:10px 0}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:5px;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:500;border:none;transition:all .2s}
+  .btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+  .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .zone-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+  .zone-row:last-child{border-bottom:none}
+  .zone-name{color:var(--text2);font-size:12px}.zone-dist{font-family:var(--mono);font-weight:600;color:var(--orange)}
+  .cad-preview{background:#f4f4ef;border:2px solid #444;border-radius:4px;padding:18px;font-family:'Arial Narrow',Arial,sans-serif;font-size:11px;color:#000;line-height:1.5}
+  .cad-title-text{font-size:12px;font-weight:bold;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:10px;letter-spacing:.04em}
+  .cad-tbl{width:100%;border-collapse:collapse;font-size:10px}
+  .cad-tbl td{border:1px solid #666;padding:3px 6px;vertical-align:top}
+  .cad-sec{background:#ddd;font-weight:bold;font-size:9px!important;letter-spacing:.04em}
+  .cad-val{font-weight:bold}
+  .chk-group{display:flex;flex-direction:column;gap:10px}
+  .chk-item{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+  .chk-item input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);margin-top:2px;flex-shrink:0}
+  .chk-label{font-size:12px;color:var(--text2);cursor:pointer;line-height:1.4}
+  .chk-sub{font-size:10px;color:var(--text3);font-family:var(--mono)}
+  .divider{height:1px;background:var(--border);margin:16px 0}
+  .section-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+  .tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-family:var(--mono);font-weight:500}
+  .tag-blue{background:var(--accent-glow);color:var(--accent2)}
+  .warn-box{background:var(--yellow-dim);border:1px solid rgba(243,156,18,.25);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--yellow);margin-top:10px}
+  .info-box{background:var(--accent-glow);border:1px solid rgba(61,139,255,.2);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--accent2);margin-top:10px;display:none}
+  .flex{display:flex}.gap-2{gap:8px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mb-3{margin-bottom:12px}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+  @media(max-width:768px){.grid-2{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr}}
+  @media print{.topbar,.tabs,.no-print{display:none!important}body{background:#fff;color:#000}.card{border:1px solid #999}.main{padding:0}.panel{display:block!important}.cad-preview{border:2px solid #000}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">⬡ ΕΣΔ</div>
+  <div style="width:1px;height:24px;background:var(--border)"></div>
+  <div style="font-weight:600;font-size:13px">Όροι Δόμησης Εκτός Σχεδίου Πόλεως</div>
+  <div style="font-size:11px;color:var(--text3);margin-left:auto;font-family:var(--mono)">Ν.4759/2020 · ΦΕΚ 245/9-12-2020 · v5</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('calc')">🧮 Αριθμομηχανή</div>
+  <div class="tab" onclick="switchTab('table')">📋 Πίνακας Όρων</div>
+  <div class="tab" onclick="switchTab('roads')">🛣️ Αποστάσεις Οδών</div>
+  <div class="tab" onclick="switchTab('formula')">📐 Τύπος Δομήσιμης</div>
+  <div class="tab" onclick="switchTab('cad')">🖨️ CAD Export</div>
+</div>
+
+<div class="main">
+
+<!-- ═══ ΑΡΙΘΜΟΜΗΧΑΝΗ ═══ -->
+<div id="panel-calc" class="panel active">
+  <div class="grid-2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="card-header"><span>①</span><span class="card-title">Στοιχεία Ακινήτου</span></div>
+        <div class="card-body">
+          <div class="field">
+            <label>Εμβαδόν Ακινήτου (τ.μ.)</label>
+            <input type="number" id="inp-emb" value="4000" min="0" step="1" oninput="calculate()">
+            <div class="field-hint" id="hint-emb">Γενικός κανόνας ≥ 4.000 τ.μ. | Natura ≥ 10.000 τ.μ.</div>
+            <div class="field-err" id="err-emb">⚠ Κάτω του ελάχιστου ορίου αρτιότητας</div>
+          </div>
+          <div class="field">
+            <label>Πρόσωπο σε Οδό (μ.)</label>
+            <input type="number" id="inp-prosopon" value="25" min="0" step="0.5" oninput="calculate()">
+            <div class="field-err" id="err-pros">⚠ Κάτω του απαιτούμενου προσώπου</div>
+          </div>
+          <div class="field">
+            <label>Βάθος Γηπέδου (μ.) <span style="color:var(--text3);font-size:10px;font-family:var(--mono)">(μόνο για εθν./επαρχ./δημ. οδό)</span></label>
+            <input type="number" id="inp-vathos" value="0" min="0" step="0.5" oninput="calculate()">
+            <div class="field-hint" id="hint-vath">Απαιτείται ≥ 50μ μόνο για εθνική/επαρχ./δημοτ. οδό</div>
+            <div class="field-err" id="err-vath">⚠ Βάθος &lt; 50μ — υποχρεωτικό για εθν./επαρχ. οδό</div>
+          </div>
+          <div class="field">
+            <label>Τύπος Οδού (αρτιότητα)</label>
+            <select id="inp-odos" onchange="calculate()">
+              <option value="koinoxr">Κοινόχρηστη / Αγροτική (πρόσωπο 25μ)</option>
+              <option value="ethniki">Εθνική / Επαρχ. / Δημοτική (πρόσωπο 45μ + βάθος 50μ)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Χρήση Γης</label>
+            <select id="inp-xrisi" onchange="calculate()">
+              <option value="katoikia">Κατοικία / Μικτή / Αγροτική κατοικία</option>
+              <option value="georgik">Γεωργοκτηνοτροφικά & Συναφή</option>
+              <option value="viomix">Βιομηχανία / Λατομεία / Μεταποιητικά</option>
+              <option value="grafeia">Γραφεία / Καταστήματα (αμιγής ≤550τμ)</option>
+              <option value="kteo">ΚΤΕΟ</option>
+              <option value="apothiki">Εμπορικές Αποθήκες</option>
+              <option value="athlitik">Αθλητικές Εγκαταστάσεις</option>
+              <option value="dexameni">Δεξαμενές Υδρόβιων</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Εντός Natura 2000;</label>
+            <select id="inp-natura" onchange="calculate()">
+              <option value="no">Όχι</option>
+              <option value="yes">Ναι — αρτιότητα 10.000 τ.μ.</option>
+            </select>
+          </div>
+
+          <!-- ΠΑΡΕΚΚΛΙΣΕΙΣ -->
+          <div class="divider" style="margin:14px 0 10px"></div>
+          <div style="font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">⚡ Παρεκκλίσεις Αρτιότητας</div>
+
+          <div class="field">
+            <label>Ημερομηνία δημιουργίας ιδιοκτησίας <span style="color:var(--text3);font-weight:400">(προαιρετικό)</span></label>
+            <select id="inp-pardate" onchange="calculate()">
+              <option value="">— Δεν εφαρμόζεται —</option>
+              <option value="pre1968">Πριν την 17.07.1968 (ΓΟΚ 1968)</option>
+              <option value="pre1983">Πριν την 02.12.1983 (ΓΟΚ 1983 / ΠΔ 6.10.1978)</option>
+              <option value="pre2003">Πριν την 26.06.2003 (Ν.3175/2003)</option>
+              <option value="pre2011n">Πριν την 31.03.2011 (Ν.3937/2011 — ΜΟΝΟ Natura)</option>
+            </select>
+            <div class="field-hint">Η ιδιοκτησία μπορεί να είναι "νομίμως υφιστάμενη" βάσει παλαιότερου καθεστώτος</div>
+          </div>
+
+          <div class="field" id="field-natura-par" style="display:none">
+            <label style="color:var(--yellow)">Παρέκκλιση Natura 2000</label>
+            <label class="chk-item" style="margin-top:4px">
+              <input type="checkbox" id="chk-natura-par" onchange="calculate()" style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer">
+              <span style="font-size:12px;color:var(--text2)">Ήταν ήδη άρτιο στις 31.03.2011 <span style="color:var(--text3);font-size:10px;font-family:var(--mono)">(Ν.3937/2011 αρθ.20)</span></span>
+            </label>
+            <div class="field-hint">Κατ'εξαίρεση αρτιότητα 4.000 τ.μ. αντί 10.000 τ.μ.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>⚠️</span><span class="card-title">Ειδικές Ζώνες — Όλες οι Χρήσεις</span></div>
+        <div class="card-body">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:10px">ΠΔ 24.5.1985 αρθ.1§5γ | Κτιριοδομ.Καν. αρθ.6 — Υπερισχύουν πλάγιων αποστάσεων.</div>
+          <div class="zone-row"><span class="zone-name">🚂 Ζώνη απαλλοτρίωσης Σιδηροδρομικής Γραμμής</span><span class="zone-dist">≥ 15μ</span></div>
+          <div class="zone-row"><span class="zone-name">💧 Ρέμα χωρίς οριογραμμές (από όχθη)</span><span class="zone-dist">≥ 10μ</span></div>
+          <div class="zone-row"><span class="zone-name">💧 Ρέμα ΜΕ καθορισμένες οριογραμμές</span><span class="zone-dist">≥ 20μ</span></div>
+          <div class="zone-row"><span class="zone-name">🌲 Δάσος / Δασική Έκταση</span><span class="zone-dist">≥ 10μ</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header"><span>②</span><span class="card-title">Αποτελέσματα</span></div>
+        <div class="card-body">
+          <div id="status-banner" class="status-banner ok">
+            <span class="status-icon">✅</span>
+            <div><div class="status-title" id="status-title">✔ ΑΡΤΙΟ</div><div class="status-desc" id="status-desc">Πληρούνται οι όροι αρτιότητας</div></div>
+          </div>
+
+          <div class="section-label">Παράμετροι Δόμησης</div>
+          <div class="result-grid">
+            <div class="result-item">
+              <div class="result-label">Δομήσιμη Επιφάνεια</div>
+              <div class="result-value big" id="res-domisimi">186,00 τ.μ.</div>
+              <div class="result-sub" id="res-dom-sub"></div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Επιφάνεια Κάλυψης</div>
+              <div class="result-value big" id="res-kalypsi">400,00 τ.μ.</div>
+              <div class="result-sub" id="res-kal-sub"></div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">ΣΔ Δόμησης</div>
+              <div class="result-value" id="res-sd">0,18</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Κάλυψη (%)</div>
+              <div class="result-value" id="res-kalpct">10%</div>
+            </div>
+            <div class="result-item" style="grid-column:1/-1">
+              <div class="result-label">Μέγιστο Ύψος / Όροφοι</div>
+              <div class="result-value" id="res-ypsos" style="font-size:14px">7,5μ | 2 όροφοι (+1,2μ στέγη)</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label">Γραμμή Δόμησης & Αποστάσεις</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="result-item">
+              <div class="result-label">Από ΑΞΟΝΑ οδού</div>
+              <div class="result-value" id="res-axon" style="font-size:13px;color:var(--orange)">15μ από άξονα κοινόχρ./αγροτ. οδού</div>
+              <div class="result-sub" id="res-axon-sub">Ν.4759/2020 αρθ.40</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Από ΟΡΙΟ γηπέδου (πλάγια)</div>
+              <div class="result-value" id="res-orio" style="font-size:13px">5μ πλάγια από όριο γηπέδου</div>
+            </div>
+            <div class="result-item">
+              <div class="result-label">Μεταξύ κτιρίων εντός γηπέδου</div>
+              <div class="result-value" id="res-ktir" style="font-size:13px">5μ</div>
+            </div>
+          </div>
+
+          <div class="formula-box" id="formula-display">186 + (4.000 – 4.000) × 0,018 = 186,00 τ.μ.</div>
+          <div class="info-box" id="xrisi-notes"></div>
+
+          <div style="font-size:10px;color:var(--text3);margin-top:10px;font-family:var(--mono)">
+            Ν.4759/2020 αρθ.33§1, αρθ.40 | Εγκ.ΥΠΕΝ/ΔΑΟΚΑ/124493/4174/2022<br>
+            ★ Επαλήθευση πάντα με ισχύον ΦΕΚ &amp; αρμόδια ΥΔΟΜ
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 no-print" style="flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="switchTab('cad')">🖨️ CAD Export</button>
+        <button class="btn btn-ghost" onclick="window.print()">🖨️ Εκτύπωση</button>
+        <button class="btn btn-ghost" onclick="copyResults()">📋 Αντιγραφή</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ΠΙΝΑΚΑΣ ΟΡΩΝ ═══ -->
+<div id="panel-table" class="panel">
+  <div class="card">
+    <div class="card-header"><span class="card-title">Πλήρης Πίνακας Όρων Δόμησης Εκτός Σχεδίου — Ν.4759/2020</span></div>
+    <div class="card-body">
+      <div class="search-box no-print"><span class="search-icon">🔍</span><input type="text" id="search-input" placeholder="Αναζήτηση χρήσης, ΣΔ, ύψους..." oninput="filterTable()"></div>
+      <div class="tbl-wrap">
+        <table id="main-table">
+          <thead><tr><th>Α/Α</th><th>Χρήση Γης</th><th>Κατηγορία</th><th>Εμβαδόν (τ.μ.)</th><th>Πρόσωπο (μ.)</th><th>Βάθος (μ.)</th><th>ΣΔ / Δόμηση</th><th>Κάλυψη</th><th>Ύψος / Όροφοι</th><th>Από Άξονα Οδού</th><th>Από Όριο / Πλάγια</th><th>Νομοθεσία</th></tr></thead>
+          <tbody id="main-tbody">
+            <tr>
+              <td class="hi">1.1.α</td><td><strong>Κατοικία</strong><br><span style="font-size:10px;color:var(--text3)">Μικτή / Αγροτική κατοικία</span></td>
+              <td>Κοινόχρ. / Αγροτ. Οδός</td>
+              <td class="mono green">4.000</td><td class="mono">25</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,18</span><br><span style="font-size:10px">κλιμακωτός τύπος</span></td>
+              <td class="mono yellow">10%</td>
+              <td>7,5μ / 2 όροφοι<br><span style="font-size:10px">+1,2μ στέγη · ενιαίος όγκος</span></td>
+              <td class="orange mono"><strong>15μ από άξονα</strong><br><span style="font-size:10px;color:var(--text3)">(Ν.4759/2020 αρθ.40)</span></td>
+              <td class="mono">5μ πλάγια από όριο<br><span style="font-size:10px;color:var(--text3)">+ 5μ μεταξύ κτιρίων</span></td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020<br>αρθ.33§1, αρθ.40</td>
+            </tr>
+            <tr>
+              <td class="hi">1.1.β</td><td><strong>Κατοικία</strong><br><span style="font-size:10px;color:var(--text3)">Εθν./Επαρχ./Δημοτ. Οδός</span></td>
+              <td>Εθνική / Επαρχ. / Δημοτ.</td>
+              <td class="mono green">4.000</td><td class="mono">45</td><td class="mono">50</td>
+              <td><span class="tag tag-blue">ΣΔ 0,18</span></td><td class="mono yellow">10%</td><td>7,5μ / 2 όροφοι</td>
+              <td class="mono" style="font-size:11px">Βλ. ΠΔ 347/1993 &amp; ΠΔ 209/1998<br>ανά κατηγορία οδού</td>
+              <td class="mono" style="font-size:11px">7,5μ ή 5μ ή 2,5μ<br><span style="font-size:10px;color:var(--text3)">υπό προϋποθέσεις</span></td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020 αρθ.33</td>
+            </tr>
+            <tr>
+              <td class="hi">Natura</td><td><strong>Κατοικία</strong><br><span style="font-size:10px;color:var(--text3)">Εντός Natura 2000</span></td>
+              <td>Ζώνη Natura 2000</td>
+              <td class="mono red">10.000</td><td class="mono">—</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,18</span></td><td class="mono yellow">10%</td><td>7,5μ / 2 όροφοι</td>
+              <td class="orange mono">15μ από άξονα</td><td class="mono">5μ πλάγια</td>
+              <td class="mono" style="font-size:10px">Ν.3937/2011<br>Ν.4759/2020</td>
+            </tr>
+            <tr class="row-group"><td colspan="12">Ειδικές Ζώνες — Ισχύουν για ΟΛΕΣ τις Χρήσεις (ΠΔ 24.5.1985 αρθ.1§5γ | Κτιριοδομ.Καν. αρθ.6)</td></tr>
+            <tr>
+              <td class="hi">1.2</td><td><strong>Ειδικές Αποστάσεις</strong></td><td>Σιδηροδρ. / Ρέμα / Δάσος</td>
+              <td colspan="6" style="font-size:11px;color:var(--text3)">Ανεξάρτητα αρτιότητας &amp; χρήσης — υπερισχύουν πλάγιων αποστάσεων</td>
+              <td colspan="2" style="font-size:11px">🚂 ≥15μ · 💧χωρίς οριογρ.: ≥10μ · 💧με οριογρ.: ≥20μ · 🌲 ≥10μ</td>
+              <td class="mono" style="font-size:10px">ΠΔ 24.5.1985<br>Κτιριοδ.Καν.αρθ.6</td>
+            </tr>
+            <tr>
+              <td class="hi">2</td><td><strong>Γεωργοκτηνοτροφικά</strong></td><td>Γεωργ./Κτηνοτρ./Αλιεία</td>
+              <td class="mono">ποικίλλει</td><td class="mono">—</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,8</span><br><span style="font-size:10px">θερμοκήπια: 2,5</span></td>
+              <td class="mono">—</td><td>—</td><td class="mono">—</td><td class="mono">2,5μ (θερμοκήπια)</td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020 αρθ.33§3α<br>Ν.4056/2012</td>
+            </tr>
+            <tr>
+              <td class="hi">3</td><td><strong>Δεξαμενές Υδρόβιων</strong></td><td>Καλλιέργεια υδρόβιων</td>
+              <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+              <td class="mono">—</td><td class="mono">—</td><td>Ύψος: 0,50μ</td>
+              <td class="mono">—</td><td class="mono">5μ</td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020</td>
+            </tr>
+            <tr>
+              <td class="hi">4</td><td><strong>Αθλητικές Εγκαταστάσεις</strong></td><td>Αθλητικές εγκαταστάσεις</td>
+              <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+              <td class="mono">—</td><td class="mono">—</td><td>—</td>
+              <td class="mono">—</td><td class="mono">5μ</td>
+              <td class="mono" style="font-size:10px">Ν.2725/1999<br>Ν.4759/2020</td>
+            </tr>
+            <tr>
+              <td class="hi">5</td><td><strong>Βιομηχανία / Λατομεία</strong></td><td>Βιομ./Λατομ./Μεταποιητ.</td>
+              <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,6</span><br><span style="font-size:10px">ΣΚΕ max: 4</span></td>
+              <td class="mono">—</td><td>32μ (ειδ.περ.)</td>
+              <td class="mono">Βλ. ΠΔ 347/1993</td><td class="mono">10μ</td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020 αρθ.33§3β<br>ΠΔ 19-10-1978</td>
+            </tr>
+            <tr>
+              <td class="hi">6</td><td><strong>Γραφεία / Καταστήματα</strong></td><td>Αμιγής (έως 550τμ)</td>
+              <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,18</span></td><td class="mono yellow">18%</td><td>9μ</td>
+              <td class="mono">—</td><td class="mono">—</td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020 αρθ.33§3γ</td>
+            </tr>
+            <tr>
+              <td class="hi">8</td><td><strong>ΚΤΕΟ</strong></td><td>Κτίρια ΚΤΕΟ</td>
+              <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,6</span></td><td class="mono yellow">40%</td><td>12μ κτ. / 14μ στέγη</td>
+              <td class="mono">—</td><td class="mono">—</td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020</td>
+            </tr>
+            <tr>
+              <td class="hi">10</td><td><strong>Εμπορικές Αποθήκες</strong></td><td>Εμπορικές Αποθήκες</td>
+              <td class="mono">—</td><td class="mono">—</td><td class="mono">—</td>
+              <td><span class="tag tag-blue">ΣΔ 0,18</span></td><td class="mono yellow">18%</td><td>7,5μ</td>
+              <td class="mono">—</td><td class="mono">—</td>
+              <td class="mono" style="font-size:10px">Ν.4759/2020 αρθ.33§3ε</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn-box mt-2">★ Επαλήθευση με ισχύον ΦΕΚ &amp; αρμόδια ΥΔΟΜ πριν κάθε χρήση. Πηγή: Ν.4759/2020 αρθ.31-40 | Εγκ.ΥΠΕΝ/ΔΑΟΚΑ/124493/4174/2022</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ΑΠΟΣΤΑΣΕΙΣ ΟΔΩΝ ═══ -->
+<div id="panel-roads" class="panel">
+  <div class="card mb-3">
+    <div class="card-header"><span class="card-title">Πίνακας 1 — Γραμμή Δόμησης (ΠΔ 347/1993 αρθ.2)</span></div>
+    <div class="card-body">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Α/Α</th><th>Κατηγορία Οδού</th><th>Περιγραφή</th><th>Από ΑΞΟΝΑ (μ.)</th><th>Από ΟΡΙΟ (μ.)</th><th>Νήσοι</th><th>Σημείωση</th></tr></thead>
+        <tbody>
+          <tr><td class="hi">1α</td><td><strong>Βασικό Εθνικό (Α/Κ + SR)</strong></td><td>Αυτοκ/δρόμοι ΜΕ παράπλευρους (ΠΑΘΕ, Εγνατία)</td><td class="mono red">60μ</td><td class="mono red">min 40μ</td><td class="mono green">Ναι</td><td style="font-size:11px">+20μ από άξονα SR</td></tr>
+          <tr><td class="hi">1β</td><td><strong>Βασικό Εθνικό (Α/Κ χωρίς SR)</strong></td><td>Αυτοκ/δρόμοι χωρίς παράπλευρους</td><td class="mono red">60μ</td><td class="mono red">min 40μ</td><td class="mono green">Ναι</td><td>—</td></tr>
+          <tr><td class="hi">2</td><td><strong>Δευτερεύον Εθνικό</strong></td><td>Εθν. σύνδεσης αστικών κέντρων</td><td class="mono yellow">45μ</td><td class="mono yellow">min 30μ</td><td class="mono green">Ναι</td><td>—</td></tr>
+          <tr><td class="hi">3</td><td><strong>Service Road (SR)</strong></td><td>Παράπλευρες εθν. δικτύου εκτός Α/Κ</td><td class="mono">—</td><td class="mono green">6μ</td><td class="mono green">Ναι</td><td style="font-size:11px">Εφόσον κατεσκευασμένη</td></tr>
+          <tr><td class="hi">4</td><td><strong>Πρωτεύον Επαρχιακό</strong></td><td>Συνδέει αστ. κέντρα με Εθνικό Δίκτυο</td><td class="mono">—</td><td class="mono green">6μ</td><td class="mono green">Ναι</td><td style="font-size:11px">Ή 3μ σε διαμορφ. οικ. γραμμή</td></tr>
+          <tr><td class="hi">5</td><td><strong>Δευτερεύον Επαρχιακό</strong></td><td>Επαρχ. Β' κατηγορίας</td><td class="mono">—</td><td class="mono green">6μ</td><td class="mono green">Ναι</td><td style="font-size:11px">Ή 3μ σε διαμορφ. οικ. γραμμή</td></tr>
+          <tr><td class="hi">6</td><td><strong>Δημοτικό / Κοινοτικό (Α')</strong></td><td>Κύριες δημοτ./κοινοτ. οδοί</td><td class="mono">—</td><td class="mono green">6μ</td><td class="mono green">Ναι</td><td>—</td></tr>
+          <tr><td class="hi">7</td><td><strong>Κοινόχρηστες / Αγροτικές</strong></td><td>Εκτός Εθν./Επαρχ. δικτύου</td><td class="mono orange"><strong>15μ (κατοικία — αρθ.40)</strong></td><td class="mono green">5μ (γεν. κανόνας)</td><td class="mono">—</td><td style="font-size:11px">ΠΔ 347/1993 δεν εφαρμόζεται. Γεν. πλάγια 5μ. Για κατοικία: 15μ από άξονα (αρθ.40).</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="card mb-3">
+    <div class="card-header"><span class="card-title">Πίνακας 2 — Αποστάσεις Ασφαλείας (ΠΔ 209/1998 | ΠΔ 221/1999)</span></div>
+    <div class="card-body">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Α/Α</th><th>Κατηγορία Οδού</th><th>Παραδείγματα</th><th>Από ΑΞΟΝΑ (μ.)</th><th>Από ΟΡΙΟ (μ.)</th><th>Σημείωση</th></tr></thead>
+        <tbody>
+          <tr><td class="hi">α</td><td><strong>Βασικό Εθνικό</strong></td><td>ΠΑΘΕ, Ε65, Εγνατία (μη Α/Κ)</td><td class="mono yellow">30μ</td><td class="mono yellow">20μ</td><td style="font-size:11px">Σε Α/Κ ισχύει ΠΔ 347/93 (60μ)</td></tr>
+          <tr><td class="hi">β</td><td><strong>Δευτερεύον Εθνικό</strong></td><td>Πρώην εθνικές</td><td class="mono green">15μ</td><td class="mono">—</td><td style="font-size:11px">ΠΔ 347/93 (45μ) αυστηρότερο</td></tr>
+          <tr><td class="hi">γ</td><td><strong>Τριτεύον / Νησιωτικό Εθνικό</strong></td><td>Τριτεύουσες εθνικές</td><td class="mono yellow">30μ</td><td class="mono">—</td><td style="font-size:11px">Κρήτη/Ρόδος/Κέρκυρα: κατ. α/β</td></tr>
+          <tr><td class="hi">δ</td><td><strong>Παράπλευρη SR (εκτός Α/Κ)</strong></td><td>Service roads εθν. δικτύου</td><td class="mono yellow">20μ (από SR)</td><td class="mono">—</td><td style="font-size:11px">Παράλληλα με κύρια οδό</td></tr>
+          <tr><td class="hi">ε</td><td><strong>Πρωτεύον Επαρχιακό</strong></td><td>Επαρχ. Α' — σύνδεση Δήμων</td><td class="mono yellow">20μ</td><td class="mono green">3μ</td><td style="font-size:11px">Νήσοι: 10μ+3μ</td></tr>
+          <tr><td class="hi">στ</td><td><strong>Δευτ. Επαρχ. + Δημοτικό</strong></td><td>Επαρχ. Β', δημοτ., κοινοτ.</td><td class="mono green">15μ</td><td class="mono green">3μ</td><td style="font-size:11px">Νήσοι μικρά: δυν. 10μ</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Σύνοψη — Ισχύουσα Απόσταση = max(ΠΔ 347/1993, ΠΔ 209/1998)</span></div>
+    <div class="card-body">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Κατηγορία Οδού</th><th>Ελάχ. από ΑΞΟΝΑ</th><th>Ελάχ. από ΟΡΙΟ</th><th>Πηγή</th><th>Σημείωση</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Αυτοκινητόδρομος (Α/Κ) + SR</strong></td><td class="mono red">60μ</td><td class="mono red">40μ</td><td class="mono">ΠΔ 347/1993</td><td style="font-size:11px">+20μ από άξονα SR</td></tr>
+          <tr><td><strong>Βασικό Εθνικό (μη Α/Κ)</strong></td><td class="mono red">45μ</td><td class="mono red">30μ</td><td class="mono">ΠΔ 347/1993</td><td style="font-size:11px">ΠΔ 209/98: 30μ — λιγότερο αυστηρό</td></tr>
+          <tr><td><strong>Δευτερεύον Εθνικό</strong></td><td class="mono red">45μ</td><td class="mono red">30μ</td><td class="mono">ΠΔ 347/1993</td><td style="font-size:11px">ΠΔ 209/98: 15μ — ισχύει αυστηρότερο</td></tr>
+          <tr><td><strong>Τριτεύον / Νησιωτικό Εθνικό</strong></td><td class="mono yellow">30μ</td><td class="mono">—</td><td class="mono">ΠΔ 209/1998</td><td style="font-size:11px">Νήσοι πλην Κρήτης/Εύβοιας/Ρόδου/Κέρκυρας</td></tr>
+          <tr><td><strong>Πρωτεύον Επαρχιακό</strong></td><td class="mono yellow">20μ</td><td class="mono green">6μ</td><td class="mono">ΠΔ 347/1993</td><td>—</td></tr>
+          <tr><td><strong>Δευτ. Επαρχ. / Δημοτικό</strong></td><td class="mono green">15μ</td><td class="mono green">6μ</td><td class="mono">ΠΔ 209/1998</td><td>—</td></tr>
+          <tr><td><strong>Κοινόχρηστη / Αγροτική (ΚΑΤΟΙΚΙΑ)</strong></td><td class="mono orange"><strong>15μ (αρθ.40)</strong></td><td class="mono green">5μ πλάγια</td><td class="mono">Ν.4759/2020</td><td style="font-size:11px">5μ μεταξύ κτιρίων εντός γηπέδου</td></tr>
+          <tr><td><strong>Κοινόχρηστη / Αγροτική (ΑΛΛΕΣ ΧΡΗΣΕΙΣ)</strong></td><td class="mono">—</td><td class="mono green">5μ πλάγια</td><td class="mono">Γεν. κανόνας</td><td style="font-size:11px">ΠΔ 347/1993 δεν εφαρμόζεται</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ΤΥΠΟΣ ΔΟΜΗΣΙΜΗΣ ═══ -->
+<div id="panel-formula" class="panel">
+  <div class="grid-2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Κλιμακωτός Τύπος Δομήσιμης — Κατοικία (Ν.4759/2020 αρθ.33§1)</span></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+            <div class="result-item"><div class="result-label">Εμβαδόν &lt; 4.000 τ.μ.</div><div style="color:var(--red);font-family:var(--mono)">❌ ΜΗ ΑΡΤΙΟ — Δεν επιτρέπεται δόμηση</div></div>
+            <div class="result-item"><div class="result-label">Εμβαδόν = 4.000 τ.μ. (Βάση)</div><div class="formula-box" style="margin:4px 0">186 τ.μ.</div></div>
+            <div class="result-item"><div class="result-label">4.001 – 8.000 τ.μ.</div><div class="formula-box" style="margin:4px 0">186 + (Ε – 4.000) × 0,018</div></div>
+            <div class="result-item"><div class="result-label">&gt; 8.000 τ.μ.</div><div class="formula-box" style="margin:4px 0">258 + (Ε – 8.000) × 0,009</div></div>
+          </div>
+          <div class="warn-box">★ Το [+10% ΓΠΣ/ΣΧΟΟΑΠ] είναι ΕΝΔΕΙΚΤΙΚΟ μόνο. Ελέγξτε πάντα την ισχύουσα ΓΠΣ/ΣΧΟΟΑΠ πράξη.</div>
+          <div class="divider"></div>
+          <div class="field"><label>Live Υπολογισμός — Εμβαδόν (τ.μ.)</label><input type="number" id="formula-emb" value="4000" min="0" oninput="calcFormula()"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+            <div class="result-item"><div class="result-label">Δομήσιμη Επιφάνεια</div><div class="result-value big" id="f-domisimi">186,00 τ.μ.</div><div class="result-sub" id="f-formula">186 τ.μ. (βάση)</div></div>
+            <div class="result-item"><div class="result-label">Κάλυψη (10%)</div><div class="result-value" id="f-kalypsi">400,00 τ.μ.</div></div>
+            <div class="result-item"><div class="result-label">+10% ΓΠΣ/ΣΧΟΟΑΠ (ενδεικτικό)</div><div class="result-value" id="f-gps" style="font-size:14px;color:var(--yellow)">204,6 τ.μ.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Πίνακας Παραδειγμάτων</span></div>
+        <div class="card-body">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Εμβαδόν (τ.μ.)</th><th>Δομήσιμη (τ.μ.)</th><th>Κάλυψη (τ.μ.)</th><th>+10% ΓΠΣ</th><th>Τμήμα</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">4.000</td><td class="mono green">186,00</td><td class="mono">400</td><td class="mono yellow">204,6</td><td>Βάση</td></tr>
+              <tr><td class="mono">5.000</td><td class="mono green">204,00</td><td class="mono">500</td><td class="mono yellow">224,4</td><td>4–8στρ</td></tr>
+              <tr><td class="mono">6.000</td><td class="mono green">222,00</td><td class="mono">600</td><td class="mono yellow">244,2</td><td>4–8στρ</td></tr>
+              <tr><td class="mono">8.000</td><td class="mono green">258,00</td><td class="mono">800</td><td class="mono yellow">283,8</td><td>4–8στρ</td></tr>
+              <tr><td class="mono">10.000</td><td class="mono green">276,00</td><td class="mono">1.000</td><td class="mono yellow">303,6</td><td>&gt;8στρ</td></tr>
+              <tr><td class="mono">15.000</td><td class="mono green">321,00</td><td class="mono">1.500</td><td class="mono yellow">353,1</td><td>&gt;8στρ</td></tr>
+              <tr><td class="mono">20.000</td><td class="mono green">366,00</td><td class="mono">2.000</td><td class="mono yellow">402,6</td><td>&gt;8στρ</td></tr>
+              <tr><td class="mono">50.000</td><td class="mono green">636,00</td><td class="mono">5.000</td><td class="mono yellow">699,6</td><td>&gt;8στρ</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CAD EXPORT ═══ -->
+<div id="panel-cad" class="panel">
+  <div class="grid-2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Στοιχεία Εκτύπωσης</span></div>
+        <div class="card-body">
+          <div class="field"><label>Μελέτη / Ακίνητο</label><input type="text" id="cad-mel" value="Μελέτη Εκτός Σχεδίου" oninput="renderCAD()"></div>
+          <div class="field"><label>Μελετητής</label><input type="text" id="cad-auth" placeholder="Ονοματεπώνυμο..." oninput="renderCAD()"></div>
+          <div class="field"><label>Θέση Ακινήτου</label><input type="text" id="cad-thesi" placeholder="Δήμος, Τοπ. Κοινότητα..." oninput="renderCAD()"></div>
+          <div class="grid-2" style="gap:10px">
+            <div class="field"><label>Ημερομηνία</label><input type="text" id="cad-date" oninput="renderCAD()"></div>
+            <div class="field"><label>Κλίμακα</label><input type="text" id="cad-scale" value="1:500" oninput="renderCAD()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">✅ Επιλογή Ενοτήτων Εξαγωγής</span></div>
+        <div class="card-body">
+          <div class="chk-group">
+            <label class="chk-item">
+              <input type="checkbox" id="chk-A" checked onchange="renderCAD()">
+              <div><div class="chk-label"><strong>Α. Στοιχεία Μελέτης</strong></div><div class="chk-sub">Τίτλος, μελετητής, θέση, κλίμακα, ημ/νία</div></div>
+            </label>
+            <label class="chk-item">
+              <input type="checkbox" id="chk-B" checked onchange="renderCAD()">
+              <div><div class="chk-label"><strong>Β. Στοιχεία Ακινήτου</strong></div><div class="chk-sub">Εμβαδόν, πρόσωπο, βάθος, τύπος οδού, χρήση, Natura</div></div>
+            </label>
+            <label class="chk-item">
+              <input type="checkbox" id="chk-C" checked onchange="renderCAD()">
+              <div><div class="chk-label"><strong>Γ. Έλεγχος Αρτιότητας</strong></div><div class="chk-sub">Εμβαδόν ✔/✖, πρόσωπο ✔/✖, βάθος ✔/✖ (πλήρης)</div></div>
+            </label>
+            <label class="chk-item">
+              <input type="checkbox" id="chk-D" checked onchange="renderCAD()">
+              <div><div class="chk-label"><strong>Δ. Όροι Δόμησης</strong></div><div class="chk-sub">ΣΔ, κάλυψη, δομήσιμη επιφάνεια, ύψος, τύπος</div></div>
+            </label>
+            <label class="chk-item">
+              <input type="checkbox" id="chk-E" checked onchange="renderCAD()">
+              <div><div class="chk-label"><strong>Ε. Γραμμή Δόμησης & Αποστάσεις</strong></div><div class="chk-sub">Από άξονα, από όριο, μεταξύ κτιρίων, ειδικές ζώνες</div></div>
+            </label>
+            <label class="chk-item">
+              <input type="checkbox" id="chk-F" checked onchange="renderCAD()">
+              <div><div class="chk-label"><strong>ΣΤ. Νομοθεσία & Disclaimer</strong></div><div class="chk-sub">Νομικές παραπομπές, προειδοποίηση επαλήθευσης</div></div>
+            </label>
+          </div>
+          <div class="divider"></div>
+          <div class="flex gap-2" style="flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="printCAD()">🖨️ Εκτύπωση / PDF</button>
+            <button class="btn btn-ghost" onclick="copyCADText(event)">📋 Αντιγραφή AutoCAD</button>
+          </div>
+          <div style="font-size:10px;color:var(--text3);margin-top:10px;font-family:var(--mono);line-height:1.8">
+            AutoCAD: TABLE → Paste ή MTEXT → Paste Special (Unicode)<br>
+            Font: Arial Narrow ή Simplex.shx
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:10px;font-family:var(--mono)">ΠΡΟΕΠΙΣΚΟΠΗΣΗ — ενημερώνεται αυτόματα</div>
+        <div id="cad-preview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+const _0x2eb146=_0x57ab;(function(_0x282e30,_0x5c0678){const _0x745f6d=_0x57ab,_0x400721=_0x282e30();while(!![]){try{const _0x44ebda=parseInt(_0x745f6d(0x235))/0x1+-parseInt(_0x745f6d(0x23c))/0x2+parseInt(_0x745f6d(0x1c6))/0x3*(-parseInt(_0x745f6d(0x280))/0x4)+parseInt(_0x745f6d(0x239))/0x5+-parseInt(_0x745f6d(0x23a))/0x6*(-parseInt(_0x745f6d(0x1cf))/0x7)+-parseInt(_0x745f6d(0x1c4))/0x8+parseInt(_0x745f6d(0x220))/0x9*(-parseInt(_0x745f6d(0x2be))/0xa);if(_0x44ebda===_0x5c0678)break;else _0x400721['push'](_0x400721['shift']());}catch(_0xb7ff38){_0x400721['push'](_0x400721['shift']());}}}(_0x27f2,0x959ba));let password=prompt(_0x2eb146(0x223));function _0x57ab(_0x3662f0,_0x49d777){_0x3662f0=_0x3662f0-0x1c0;const _0x27f28e=_0x27f2();let _0x57abea=_0x27f28e[_0x3662f0];return _0x57abea;}if(password!==_0x2eb146(0x28b)){alert(_0x2eb146(0x252)),document[_0x2eb146(0x1f6)][_0x2eb146(0x1e5)]=_0x2eb146(0x1ca);throw new Error(_0x2eb146(0x287));}function _0x27f2(){const _0x51fe5f=['res-sd','kalPct','f-domisimi','Ν.4759/2020\x20αρθ.33§3α\x20|\x20Ν.4056/2012','ΝΑΙ','μ\x20&lt;\x2050μ','\x0aΚάλυψη:\x20','res-ypsos','Αρτιότητα\x20—\x20Πρόσωπο','Ημερομηνία','Κλίμακα','Συντελεστής\x20Δόμησης\x20(ΣΔ)','cad-thesi','ktir','yes','ℹ️\x20\x20','Παρέκκλιση\x20Natura:\x204.000τμ\x20(ήδη\x20άρτιο\x2031.03.2011\x20—\x20Ν.3937/2011\x20αρθ.20)','res-kal-sub','open','Ε×0,6\x20=\x20','Αρτιότητα\x20—\x20Εμβαδόν','4576PkuXEl','<br><i\x20style=\x22font-size:9px\x22>','toggle','<tr><td\x20style=\x22width:44%;font-weight:500;font-size:10px\x22>','Αρτιότητα\x20—\x20Βάθος','Βλ.\x20ΠΔ\x20347/1993','\x20–\x208.000)\x20×\x200,009','Access\x20Denied','#main-tbody\x20tr','μ\x20&lt;\x20','<tr><td\x20colspan=\x222\x22\x20class=\x22cad-sec\x22>','spyropas','Απόσταση\x205μ\x20από\x20όριο\x20γηπέδου.','0,8\x20(θερμοκήπια:\x202,5)','pre2003','Δεξαμενές\x20Υδρόβιων\x20Οργανισμών','\x20<\x20','</td></tr>','⚡\x20Παρέκκλιση\x20Natura','Εμβαδόν\x20≥\x20','apothiki','res-dom-sub','Απαιτούμενο\x20Βάθος','</body></html>','clipboard','≥\x2010,00\x20μ.','status-banner\x20ok','0,50μ','\x0aΣΔ:\x20','Τύπος\x20Οδού','chk-E','cad','≥\x2010,00\x20μ.\x20από\x20όχθη','xrisi-notes','Natura\x202000','—\x20(ποικίλλει\x20ανά\x20φορέα\x20&\x20χρήση)','Ε×0,8\x20=\x20','Ε×0,18\x20=\x20','10μ','Ημ/νία\x20Δημιουργίας','15μ\x20από\x20άξονα\x20κοινόχρ./αγροτ.\x20οδού','status-banner','<div\x20class=\x22cad-title-text\x22>ΠΙΝΑΚΑΣ\x20ΟΡΩΝ\x20ΔΟΜΗΣΗΣ\x20ΕΚΤΟΣ\x20ΣΧΕΔΙΟΥ\x20—\x20Ν.4759/2020\x20(ΦΕΚ\x20245/9-12-2020)</div><table\x20class=\x22cad-tbl\x22>','</i>','checked','Πριν\x2026.06.2003\x20(Ν.3175/2003)','res-axon','el-GR','<b>','inp-prosopon','\x0aΑπό\x20άξονα:\x20','45μ\x20(εθν./επαρχ./δημ.)','toFixed','Αθλητικές\x20Εγκαταστάσεις','<tr><td\x20colspan=\x222\x22\x20style=\x22font-size:9px;line-height:1.7\x22>','pre1968','μ\x20<\x2050μ','cad-preview','inp-odos','Ν.4759/2020','text','Ισχύουν\x20περιορισμοί\x20χωροθέτησης.\x20Πολλές\x20παρεκκλίσεις.','100mySWBc','toLocaleString','Μελέτη\x20/\x20Ακίνητο','12μ\x20κτίριο\x20\x20|\x20\x2014μ\x20στέγη','\x20τ.μ.','inp-err','className','min','pre2011n','status-banner\x20warn','add','ΌΧΙ','⚠\x20Υφιστάμενη\x20αρτιότητα\x20(','🚂\x20Σιδηροδρ.\x20Γραμμή\x20(ζ.απαλλ.)','toLocaleDateString','μ\x20<\x20','Πρόσωπο','5μ\x20μεταξύ\x20κτιρίων\x20εντός\x20γηπέδου','≥\x2015,00\x20μ.\x20από\x20όριο\x20ζώνης\x20απαλλοτρίωσης','katoikia','Ε.\x20ΓΡΑΜΜΗ\x20ΔΟΜΗΣΗΣ\x20&\x20ΑΠΟΣΤΑΣΕΙΣ','res-domisimi','formula-emb','kteo','130304MrOftK','Εμβαδόν','363KAGoFC','Ν.4759/2020\x20αρθ.33§1,\x20αρθ.40','—\x20(μη\x20αρτ.)','res-kalypsi','<h1>Πρόσβαση\x20Απαγορεύεται</h1>','Βιομηχανία\x20/\x20Λατομεία\x20/\x20Μεταποιητικά','options','err-emb','7,5μ\x20ή\x205μ\x20ή\x202,5μ\x20υπό\x20προϋποθέσεις','21CSpvha','5μ\x20πλάγια\x20από\x20όριο\x20γηπέδου','chk-C','Πρόσωπο\x20','then','print','formula-display','block','Χρήση\x20Γης','Γεωργοκτηνοτροφικά\x20&\x20Συναφή','50μ\x20(μόνο\x20εθν./επαρχ./δημ.\x20οδός)','Γραμμή\x20δόμ.\x20—\x20από\x20ΑΞΟΝΑ\x20οδού','Πριν\x2017.07.1968\x20(ΓΟΚ\x201968)','0,6\x20\x20|\x20\x20Μέγ.\x20ΣΚΕ:\x204','Ειδικές\x20απαιτήσεις\x20ανά\x20εγκατάσταση.\x20Βλ.\x20Ν.2725/1999.','getElementById','🌲\x20Δάσος\x20/\x20Δασική\x20Έκταση','Βάθος','cad-scale','</b>','ypsos','inp-emb','innerHTML','nomos','f-kalypsi','Ειδικές\x20απαιτήσεις\x20—\x20','includes','calc','\x20τ.μ.\x20|\x20θερμοκήπια:\x20Ε×2,5','inp-pardate','\x20μ.','cad-mel','186\x20τ.μ.\x20(βάση)','Παρεκκλίσεις\x20υπεραγορών/εμπορ.\x20κέντρων\x20με\x20ειδική\x20έγκριση.','forEach','trim','\x20|\x20Βάθος\x20≥\x2050μ','7,5μ','chk-D','body','⚡\x20Παρέκκλιση','258\x20+\x20(','\x20τ.μ.\x20|\x20Μέγ.ΣΚΕ:\x204','document','ethniki','label','orio','roads','<b>✔\x20ΑΡΤΙΟ\x20(','Θέση\x20Ακινήτου','ΚΤΕΟ','axon','Δεν\x20πληρούνται:\x20','chk-natura-par','addEventListener','remove','7,5μ\x20\x20|\x20\x202\x20όροφοι\x20(+1,2μ\x20στέγη)\x20\x20—\x20\x20ενιαίος\x20όγκος','axon_note',':</td><td\x20class=\x22cad-val\x22>','toLowerCase','0,18\x20(max\x20550τμ\x20αμιγής)','⚠\x20ΠΙΘΑΝΗ\x20ΠΑΡΕΚΚΛΙΣΗ\x20—\x20Απαιτείται\x20Επαλήθευση','status-banner\x20err','grafeia','Μεταξύ\x20κτιρίων\x20εντός\x20γηπέδου','\x20–\x204.000)\x20×\x200,018','style','ΜΗ\x20ΑΡΤΙΟ\x20—\x20δεν\x20επιτρέπεται\x20δόμηση','32μ\x20(σε\x20ειδικές\x20περιπτώσεις)','notes','✔\x20OK\x20—\x20','Δ.\x20ΟΡΟΙ\x20ΔΟΜΗΣΗΣ','res-orio','0,6','💧\x20Ρέμα\x20με\x20καθορισμένες\x20οριογραμμές','value','Β.\x20ΣΤΟΙΧΕΙΑ\x20ΑΚΙΝΗΤΟΥ','pre1983','<br>ΠΔ\x20347/1993\x20|\x20ΠΔ\x20209/1998\x20|\x20ΠΔ\x2024.5.1985\x20αρθ.1§5γ\x20|\x20Κτιριοδομ.Καν.\x20αρθ.6\x20|\x20Εγκ.ΥΠΕΝ/ΔΑΟΚΑ/124493/4174/2022<br><i>★\x20Επαλήθευση\x20με\x20ισχύον\x20ΦΕΚ\x20&amp;\x20αρμόδια\x20ΥΔΟΜ\x20πριν\x20κάθε\x20χρήση.</i></td></tr>','koinoxr','.panel','824031BUUXHV','\x20&lt;\x20','\x20✦\x20ΠΑΡΕΚΚΛΙΣΗ\x20Ν.3937/2011','Παρακαλώ\x20εισάγετε\x20τον\x20κωδικό\x20πρόσβασης:','Βλ.\x20ΠΔ\x20347/1993\x20&\x20ΠΔ\x20209/1998\x20ανά\x20κατηγορία\x20οδού','Γ.\x20ΕΛΕΓΧΟΣ\x20ΑΡΤΙΟΤΗΤΑΣ','✖\x20Ανεπαρκές\x20—\x20','.tab','\x20τ.μ.\x20|\x20Πρόσωπο\x20≥\x20','\x20τ.μ.\x0aΔομήσιμη:\x20','</table>','Γραφεία\x20/\x20Καταστήματα\x20(αμιγής\x20≤550τμ)','status-title','join','chk-B','—\x20(ειδικές\x20απαιτήσεις\x20ανά\x20εγκατάσταση)','Επιφάνεια\x20Κάλυψης','<b>⚠\x20ΠΙΘΑΝΗ\x20ΠΑΡΕΚΚΛΙΣΗ\x20—\x20','querySelectorAll','≥\x2020,00\x20μ.\x20εκατέρωθεν\x20γρ.\x20πλημμύρας','\x20τ.μ.</b>','774324sinhFW','inp-xrisi','μ\x20≥\x2050μ','\x0aΎψος:\x20','5711475VzjHGB','77322teajHX','err-pros','544368IVEamT','inp-vathos','Ν.4759/2020\x20αρθ.33§3γ','f-formula','DOMContentLoaded','classList','Ν.3937/2011\x20αρθ.20\x20—\x204.000τμ\x20αντί\x2010.000τμ','Τύπος\x20Δομήσιμης','25μ\x20(κοινόχρ./αγροτ.)','writeText','Ν.2725/1999\x20|\x20Ν.4759/2020','0,18','status-desc','Εμπορικές\x20Αποθήκες','inp-natura','f-gps','viomix','textContent','Μελετητής','Πιθανή\x20υφιστάμενη\x20αρτιότητα\x20—\x20Επαλήθευση\x20ΥΔΟΜ\x20απαραίτητη','\x20–\x208.000)\x20×\x200,009\x20=\x20','active','Λανθασμένος\x20κωδικός!','Κάλυψη\x20(%)','ΠΑΡΕΚΚΛΙΣΗ\x20ΑΡΤΙΟΤΗΤΑΣ\x20—\x20επαλήθευση\x20ΥΔΟΜ\x20|\x20','Πριν\x2002.12.1983\x20(ΓΟΚ\x201983)','Α.\x20ΣΤΟΙΧΕΙΑ\x20ΜΕΛΕΤΗΣ','Ν.4759/2020\x20αρθ.40','<!DOCTYPE\x20html><html><head><meta\x20charset=\x22UTF-8\x22><title>CAD\x20Export</title>\x0a\x20\x20<style>body{font-family:\x27Arial\x20Narrow\x27,Arial,sans-serif;font-size:10pt;margin:15mm}\x0a\x20\x20.cad-title-text{font-size:12pt;font-weight:bold;border-bottom:2pt\x20solid\x20#000;padding-bottom:4pt;margin-bottom:8pt}\x0a\x20\x20table{width:100%;border-collapse:collapse;font-size:9pt}\x0a\x20\x20td{border:1px\x20solid\x20#666;padding:3pt\x205pt;vertical-align:top}\x0a\x20\x20.cad-sec{background:#ddd;font-weight:bold;font-size:8pt}\x0a\x20\x20.cad-val{font-weight:bold}\x0a\x20\x20@page{size:A4;margin:15mm}</style></head><body>','display','<b>✖\x20ΜΗ\x20ΑΡΤΙΟ\x20(','Βάθος\x20','panel-','\x20τ.μ.)</b>','currentTarget','Πριν\x2031.03.2011','Πολλές\x20παρεκκλίσεις\x20ανά\x20περίπτωση,\x20φορέα\x20και\x20χρήση.\x20ΣΔ\x200,8\x20για\x20γεωργ./κτηνοτρ.\x20—\x20θερμοκήπια:\x20ΣΔ\x202,5.','Ισχύει\x20το\x20αυστηρότερο\x20(π.χ.\x2045μ/30μ\x20για\x20Εθνική)','push','selectedIndex','none','✔\x20ΑΡΤΙΟ','innerText','186\x20+\x20(','0,18\x20(κλιμακωτός\x20τύπος)','\x0aΑπό\x20όριο:\x20','ΑΠΟΤΕΛΕΣΜΑΤΑ\x20—\x20Ν.4759/2020\x0aΕμβαδόν:\x20'];_0x27f2=function(){return _0x51fe5f;};return _0x27f2();}const USE={'katoikia':{'label':'Κατοικία\x20/\x20Μικτή\x20/\x20Αγροτική\x20κατοικία','sd':_0x2eb146(0x268),'kalPct':0xa,'ypsos':_0x2eb146(0x207),'nomos':_0x2eb146(0x1c7),'notes':''},'georgik':{'label':_0x2eb146(0x1d8),'sd':_0x2eb146(0x28d),'kalPct':null,'ypsos':_0x2eb146(0x2a3),'nomos':_0x2eb146(0x26e),'notes':_0x2eb146(0x260)},'viomix':{'label':_0x2eb146(0x1cb),'sd':_0x2eb146(0x1dc),'kalPct':null,'ypsos':_0x2eb146(0x213),'nomos':'Ν.4759/2020\x20αρθ.33§3β\x20|\x20ΠΔ\x2019-10-1978','notes':_0x2eb146(0x2bd)},'grafeia':{'label':_0x2eb146(0x22b),'sd':_0x2eb146(0x20b),'kalPct':0x12,'ypsos':'9μ','nomos':_0x2eb146(0x23e),'notes':_0x2eb146(0x1f0)},'kteo':{'label':_0x2eb146(0x201),'sd':_0x2eb146(0x218),'kalPct':0x28,'ypsos':_0x2eb146(0x2c1),'nomos':_0x2eb146(0x2bb),'notes':''},'apothiki':{'label':_0x2eb146(0x249),'sd':_0x2eb146(0x247),'kalPct':0x12,'ypsos':_0x2eb146(0x1f4),'nomos':'Ν.4759/2020\x20αρθ.33§3ε','notes':''},'athlitik':{'label':_0x2eb146(0x2b5),'sd':'—','kalPct':null,'ypsos':_0x2eb146(0x22f),'nomos':_0x2eb146(0x246),'notes':_0x2eb146(0x1dd)},'dexameni':{'label':_0x2eb146(0x28f),'sd':'—','kalPct':null,'ypsos':_0x2eb146(0x29b),'nomos':_0x2eb146(0x2bb),'notes':_0x2eb146(0x28c)}};function getDist(_0x3552de,_0x34f57d){const _0x27b1e3=_0x2eb146;if(_0x3552de===_0x27b1e3(0x2d1)){if(_0x34f57d===_0x27b1e3(0x21e))return{'axon':_0x27b1e3(0x2a8),'axon_note':_0x27b1e3(0x257),'orio':_0x27b1e3(0x1d0),'ktir':_0x27b1e3(0x2cf)};return{'axon':_0x27b1e3(0x224),'axon_note':_0x27b1e3(0x261),'orio':_0x27b1e3(0x1ce),'ktir':'—'};}const _0x5d71f3={'georgik':{'axon':'—','axon_note':'','orio':'2,5μ\x20(θερμοκήπια)','ktir':'—'},'viomix':{'axon':_0x27b1e3(0x285),'axon_note':'','orio':_0x27b1e3(0x2a6),'ktir':'—'},'grafeia':{'axon':'—','axon_note':'','orio':'—','ktir':'—'},'kteo':{'axon':'—','axon_note':'','orio':'—','ktir':'—'},'apothiki':{'axon':'—','axon_note':'','orio':'—','ktir':'—'},'athlitik':{'axon':'—','axon_note':'','orio':'5μ','ktir':'—'},'dexameni':{'axon':'—','axon_note':'','orio':'5μ','ktir':'—'}};return _0x5d71f3[_0x3552de]||{'axon':'—','axon_note':'','orio':'—','ktir':'—'};}function calculate(){const _0x43c293=_0x2eb146,_0x4d782a=+el('inp-emb')[_0x43c293(0x21a)]||0x0,_0x201510=+el(_0x43c293(0x2b1))[_0x43c293(0x21a)]||0x0,_0x327f9e=+el(_0x43c293(0x23d))[_0x43c293(0x21a)]||0x0,_0x10a8fa=el(_0x43c293(0x2ba))[_0x43c293(0x21a)],_0x2fe372=el('inp-xrisi')[_0x43c293(0x21a)],_0x22c0ce=el(_0x43c293(0x24a))[_0x43c293(0x21a)],_0x3ce4ac=el(_0x43c293(0x1ec))['value'],_0x5e02e3=el(_0x43c293(0x204)),_0x148e12=el('field-natura-par');if(_0x22c0ce===_0x43c293(0x279)&&(_0x3ce4ac===_0x43c293(0x2c6)||_0x3ce4ac===_0x43c293(0x2b7)||_0x3ce4ac===_0x43c293(0x21c)||_0x3ce4ac===_0x43c293(0x28e)))_0x148e12[_0x43c293(0x211)][_0x43c293(0x259)]=_0x43c293(0x1d6);else{_0x148e12[_0x43c293(0x211)]['display']=_0x43c293(0x264);if(_0x5e02e3)_0x5e02e3[_0x43c293(0x2ac)]=![];}const _0xce1a0b=_0x22c0ce==='yes',_0x951402=_0x10a8fa===_0x43c293(0x1fb),_0x19a4fe=_0xce1a0b&&_0x5e02e3&&_0x5e02e3[_0x43c293(0x2ac)];let _0x4e9a3c=_0xce1a0b?0x2710:0xfa0,_0x255347='',_0x53cb2c=![];if(_0xce1a0b&&_0x19a4fe)_0x4e9a3c=0xfa0,_0x53cb2c=!![],_0x255347=_0x43c293(0x27b);else{if(!_0xce1a0b&&_0x3ce4ac&&_0x3ce4ac!==''){if(_0x4d782a<0xfa0&&_0x4d782a>0x0){_0x53cb2c=!![];const _0xc84aad={'pre1968':_0x43c293(0x1db),'pre1983':_0x43c293(0x255),'pre2003':_0x43c293(0x2ad),'pre2011n':_0x43c293(0x25f)};_0x255347=_0x43c293(0x2ca)+(_0xc84aad[_0x3ce4ac]||'')+')\x20—\x20επαλήθευση\x20ΥΔΟΜ\x20απαραίτητη';}}}const _0x593606=_0x951402?0x2d:0x19,_0xf5819=_0x4d782a>=_0x4e9a3c,_0x1e2c43=_0x201510>=_0x593606,_0x51e6c6=!_0x951402||_0x327f9e>=0x32,_0x21e785=_0xf5819&&_0x1e2c43&&_0x51e6c6;fErr(_0x43c293(0x1e4),_0x43c293(0x1cd),!_0xf5819&&!_0x53cb2c),fErr('inp-prosopon',_0x43c293(0x23b),!_0x1e2c43),fErr('inp-vathos','err-vath',_0x951402&&!_0x51e6c6);const _0x1e5ba4=el(_0x43c293(0x2a9));if(_0x53cb2c&&!_0xce1a0b)_0x1e5ba4[_0x43c293(0x2c4)]=_0x43c293(0x2c7),set('status-title',_0x43c293(0x20c)),set(_0x43c293(0x248),_0x255347);else{if(!_0x21e785){_0x1e5ba4[_0x43c293(0x2c4)]=_0x43c293(0x20d),set('status-title','✖\x20ΜΗ\x20ΑΡΤΙΟ');let _0x2aeb0f=[];if(!_0xf5819)_0x2aeb0f[_0x43c293(0x262)]('Εμβαδόν\x20'+_0x4d782a[_0x43c293(0x2bf)]('el')+_0x43c293(0x290)+_0x4e9a3c['toLocaleString']('el')+_0x43c293(0x2c2));if(!_0x1e2c43)_0x2aeb0f[_0x43c293(0x262)](_0x43c293(0x1d2)+_0x201510+_0x43c293(0x2cd)+_0x593606+'μ');if(!_0x51e6c6)_0x2aeb0f[_0x43c293(0x262)](_0x43c293(0x25b)+_0x327f9e+_0x43c293(0x2b8));set(_0x43c293(0x248),_0x43c293(0x203)+_0x2aeb0f[_0x43c293(0x22d)]('\x20|\x20'));}else{_0x1e5ba4[_0x43c293(0x2c4)]=_0x43c293(0x29a);const _0x376423=_0x19a4fe?_0x43c293(0x222):'';set(_0x43c293(0x22c),_0x43c293(0x265)+_0x376423),set(_0x43c293(0x248),_0x43c293(0x293)+_0x4e9a3c[_0x43c293(0x2bf)]('el')+_0x43c293(0x228)+_0x593606+'μ'+(_0x951402?_0x43c293(0x1f3):'')+(_0x255347?'\x20|\x20'+_0x255347:''));}}const _0x6ce24c=USE[_0x2fe372];let _0x44a479=null,_0x26a206=null,_0xbd54fc='';if(_0x2fe372===_0x43c293(0x2d1)){if(_0x4d782a<=0x0)_0x44a479=null,_0xbd54fc='—';else{if(_0x4d782a<0xfa0)_0x44a479=0x0,_0x26a206=0x0,_0xbd54fc=_0x53cb2c?'⚠\x20Εμβαδόν\x20<\x204.000τμ\x20—\x20έλεγχος\x20παρέκκλισης\x20από\x20ΥΔΟΜ':_0x43c293(0x212);else _0x4d782a<=0x1f40?(_0x44a479=0xba+(_0x4d782a-0xfa0)*0.018,_0x26a206=_0x4d782a*0.1,_0xbd54fc=_0x43c293(0x267)+_0x4d782a['toLocaleString']('el')+'\x20–\x204.000)\x20×\x200,018\x20=\x20'+_0x44a479[_0x43c293(0x2b4)](0x2)+'\x20τ.μ.'):(_0x44a479=0x102+(_0x4d782a-0x1f40)*0.009,_0x26a206=_0x4d782a*0.1,_0xbd54fc=_0x43c293(0x1f8)+_0x4d782a[_0x43c293(0x2bf)]('el')+_0x43c293(0x250)+_0x44a479[_0x43c293(0x2b4)](0x2)+_0x43c293(0x2c2));}}else{if(_0x2fe372==='georgik')_0x44a479=_0x4d782a*0.8,_0xbd54fc=_0x43c293(0x2a4)+_0x44a479['toFixed'](0x0)+_0x43c293(0x1eb);else{if(_0x2fe372===_0x43c293(0x24c))_0x44a479=_0x4d782a*0.6,_0xbd54fc=_0x43c293(0x27e)+_0x44a479[_0x43c293(0x2b4)](0x0)+_0x43c293(0x1f9);else{if(_0x2fe372===_0x43c293(0x20e))_0x44a479=Math[_0x43c293(0x2c5)](_0x4d782a*0.18,0x226),_0x26a206=_0x4d782a*0.18,_0xbd54fc=_0x43c293(0x2a5)+(_0x4d782a*0.18)['toFixed'](0x0)+'\x20τ.μ.\x20(max\x20550τμ\x20αμιγής)';else{if(_0x2fe372===_0x43c293(0x1c3))_0x44a479=_0x4d782a*0.6,_0x26a206=_0x4d782a*0.4,_0xbd54fc=_0x43c293(0x27e)+_0x44a479[_0x43c293(0x2b4)](0x0)+_0x43c293(0x2c2);else _0x2fe372===_0x43c293(0x294)?(_0x44a479=_0x4d782a*0.18,_0x26a206=_0x4d782a*0.18,_0xbd54fc=_0x43c293(0x2a5)+_0x44a479['toFixed'](0x0)+_0x43c293(0x2c2)):_0xbd54fc=_0x43c293(0x1e8)+_0x6ce24c[_0x43c293(0x1e6)];}}}}if(_0x6ce24c[_0x43c293(0x26c)]&&_0x26a206==null&&_0x4d782a>0x0)_0x26a206=_0x4d782a*_0x6ce24c[_0x43c293(0x26c)]/0x64;set(_0x43c293(0x1c1),_0x44a479!=null&&_0x44a479>0x0?_0x44a479[_0x43c293(0x2b4)](0x2)+_0x43c293(0x2c2):_0x44a479===0x0?_0x43c293(0x1c8):'—'),set(_0x43c293(0x1c9),_0x26a206!=null&&_0x26a206>0x0?_0x26a206[_0x43c293(0x2b4)](0x2)+'\x20τ.μ.':'—'),set(_0x43c293(0x26b),_0x6ce24c['sd']),set('res-kalpct',_0x6ce24c[_0x43c293(0x26c)]?_0x6ce24c[_0x43c293(0x26c)]+'%':'—'),set(_0x43c293(0x272),_0x6ce24c['ypsos']),set(_0x43c293(0x1d5),_0xbd54fc||'—'),set(_0x43c293(0x295),_0x44a479!=null&&_0x44a479>0x0?_0xbd54fc:''),set(_0x43c293(0x27c),_0x26a206!=null&&_0x26a206>0x0&&_0x6ce24c[_0x43c293(0x26c)]?_0x6ce24c['kalPct']+'%\x20×\x20'+_0x4d782a[_0x43c293(0x2bf)]('el'):'');const _0x21e367=getDist(_0x2fe372,_0x10a8fa);set(_0x43c293(0x2ae),_0x21e367[_0x43c293(0x202)]),set('res-axon-sub',_0x21e367[_0x43c293(0x208)]),set('res-orio',_0x21e367[_0x43c293(0x1fd)]),set('res-ktir',_0x21e367[_0x43c293(0x278)]||'—');const _0x25bcb7=el(_0x43c293(0x2a1));_0x6ce24c[_0x43c293(0x214)]?(_0x25bcb7['style']['display']=_0x43c293(0x1d6),_0x25bcb7[_0x43c293(0x24d)]=_0x43c293(0x27a)+_0x6ce24c[_0x43c293(0x214)]):_0x25bcb7[_0x43c293(0x211)][_0x43c293(0x259)]='none',renderCAD();}function calcFormula(){const _0x1dd3f7=_0x2eb146,_0x727916=+el(_0x1dd3f7(0x1c2))[_0x1dd3f7(0x21a)]||0x0;let _0x928f13=0x0,_0x396a0f;if(_0x727916<0xfa0)_0x928f13=0x0,_0x396a0f='ΜΗ\x20ΑΡΤΙΟ';else{if(_0x727916===0xfa0)_0x928f13=0xba,_0x396a0f=_0x1dd3f7(0x1ef);else _0x727916<=0x1f40?(_0x928f13=0xba+(_0x727916-0xfa0)*0.018,_0x396a0f='186\x20+\x20('+_0x727916[_0x1dd3f7(0x2bf)]('el')+_0x1dd3f7(0x210)):(_0x928f13=0x102+(_0x727916-0x1f40)*0.009,_0x396a0f='258\x20+\x20('+_0x727916[_0x1dd3f7(0x2bf)]('el')+_0x1dd3f7(0x286));}set(_0x1dd3f7(0x26d),_0x928f13>0x0?_0x928f13[_0x1dd3f7(0x2b4)](0x2)+'\x20τ.μ.':'—'),set(_0x1dd3f7(0x23f),_0x396a0f),set(_0x1dd3f7(0x1e7),(_0x727916*0.1)[_0x1dd3f7(0x2b4)](0x2)+_0x1dd3f7(0x2c2)),set(_0x1dd3f7(0x24b),_0x928f13>0x0?(_0x928f13*1.1)[_0x1dd3f7(0x2b4)](0x1)+'\x20τ.μ.':'—');}function renderCAD(){const _0x387fea=_0x2eb146,_0x2351bf=el(_0x387fea(0x1e4));if(!_0x2351bf)return;const _0x7f680d=+_0x2351bf[_0x387fea(0x21a)]||0x0,_0x4e8f04=+el(_0x387fea(0x2b1))[_0x387fea(0x21a)]||0x0,_0x3e7634=+el(_0x387fea(0x23d))['value']||0x0,_0x2afb2a=el(_0x387fea(0x2ba)),_0x216acf=el(_0x387fea(0x236)),_0xc73543=el(_0x387fea(0x24a));if(!_0x2afb2a||!_0x216acf||!_0xc73543)return;const _0x2206d0=_0x2afb2a[_0x387fea(0x21a)],_0x5cad5a=_0x216acf['value'],_0x13109f=_0xc73543[_0x387fea(0x21a)],_0x306e03=el(_0x387fea(0x1ec)),_0x36a846=el(_0x387fea(0x204)),_0xb29301=_0x306e03?_0x306e03[_0x387fea(0x21a)]:'',_0x2d7058=_0x13109f===_0x387fea(0x279)&&_0x36a846&&_0x36a846[_0x387fea(0x2ac)],_0x57012d={'pre1968':_0x387fea(0x1db),'pre1983':_0x387fea(0x255),'pre2003':_0x387fea(0x2ad),'pre2011n':_0x387fea(0x25f)},_0x347e3b=USE[_0x5cad5a],_0x97ae26=_0x13109f===_0x387fea(0x279),_0x2f453d=_0x2206d0===_0x387fea(0x1fb),_0x190e81=_0x97ae26?_0x2d7058?0xfa0:0x2710:0xfa0,_0x32c187=_0x2f453d?0x2d:0x19,_0x4a5a5d=_0x7f680d>=_0x190e81,_0x488bf3=_0x4e8f04>=_0x32c187,_0x1a1ce9=!_0x2f453d||_0x3e7634>=0x32,_0x362586=!_0x97ae26&&_0xb29301&&_0xb29301!==''&&_0x7f680d<0xfa0&&_0x7f680d>0x0;let _0x1a9b43=null,_0x35913b=null;if(_0x5cad5a==='katoikia'&&_0x7f680d>=0xfa0)_0x1a9b43=_0x7f680d<=0x1f40?0xba+(_0x7f680d-0xfa0)*0.018:0x102+(_0x7f680d-0x1f40)*0.009,_0x35913b=_0x7f680d*0.1;else{if(_0x5cad5a===_0x387fea(0x24c)&&_0x7f680d>0x0)_0x1a9b43=_0x7f680d*0.6;else{if(_0x5cad5a==='georgik'&&_0x7f680d>0x0)_0x1a9b43=_0x7f680d*0.8;else{if(_0x5cad5a==='grafeia'&&_0x7f680d>0x0)_0x1a9b43=Math['min'](_0x7f680d*0.18,0x226),_0x35913b=_0x7f680d*0.18;else{if(_0x5cad5a===_0x387fea(0x1c3)&&_0x7f680d>0x0)_0x1a9b43=_0x7f680d*0.6,_0x35913b=_0x7f680d*0.4;else _0x5cad5a==='apothiki'&&_0x7f680d>0x0&&(_0x1a9b43=_0x7f680d*0.18,_0x35913b=_0x7f680d*0.18);}}}}if(_0x347e3b['kalPct']&&_0x35913b==null&&_0x7f680d>0x0)_0x35913b=_0x7f680d*_0x347e3b['kalPct']/0x64;const _0x132abd=getDist(_0x5cad5a,_0x2206d0),_0x2bcec2=chk('chk-A'),_0x479105=chk(_0x387fea(0x22e)),_0x2ec2a5=chk(_0x387fea(0x1d1)),_0x24e79c=chk(_0x387fea(0x1f5)),_0x2841aa=chk(_0x387fea(0x29e)),_0x2575c0=chk('chk-F');let _0x176002=_0x387fea(0x2aa);if(_0x2bcec2){_0x176002+=s2(_0x387fea(0x256)),_0x176002+=r2(_0x387fea(0x2c0),_0x387fea(0x2b0)+(v(_0x387fea(0x1ee))||'—')+_0x387fea(0x1e2));const _0x5ac781=v('cad-auth');if(_0x5ac781)_0x176002+=r2(_0x387fea(0x24e),_0x5ac781);const _0x2ae990=v(_0x387fea(0x277));if(_0x2ae990)_0x176002+=r2(_0x387fea(0x200),_0x2ae990);_0x176002+=r2(_0x387fea(0x274),v('cad-date')||'—'),_0x176002+=r2(_0x387fea(0x275),v(_0x387fea(0x1e1))||'—');}if(_0x479105){_0x176002+=s2(_0x387fea(0x21b)),_0x176002+=r2(_0x387fea(0x1c5),_0x7f680d[_0x387fea(0x2bf)](_0x387fea(0x2af))+_0x387fea(0x2c2)),_0x176002+=r2(_0x387fea(0x2ce),_0x4e8f04+_0x387fea(0x1ed)),_0x176002+=r2(_0x387fea(0x1e0),_0x3e7634>0x0?_0x3e7634+_0x387fea(0x1ed):'—'),_0x176002+=r2(_0x387fea(0x29d),_0x2afb2a[_0x387fea(0x1cc)][_0x2afb2a[_0x387fea(0x263)]][_0x387fea(0x2bc)]),_0x176002+=r2(_0x387fea(0x1d7),_0x347e3b[_0x387fea(0x1fc)]),_0x176002+=r2(_0x387fea(0x2a2),_0x97ae26?_0x387fea(0x26f):_0x387fea(0x2c9));if(_0xb29301)_0x176002+=r2(_0x387fea(0x2a7),_0x57012d[_0xb29301]||_0xb29301);}if(_0x2ec2a5){_0x176002+=s2(_0x387fea(0x225));if(_0x2d7058)_0x176002+=r2(_0x387fea(0x292),_0x387fea(0x242));if(_0x362586)_0x176002+=r2(_0x387fea(0x1f7),_0x387fea(0x24f));_0x176002+=r2(_0x387fea(0x27f),_0x4a5a5d?_0x387fea(0x1ff)+_0x7f680d[_0x387fea(0x2bf)](_0x387fea(0x2af))+'\x20≥\x20'+_0x190e81['toLocaleString'](_0x387fea(0x2af))+_0x387fea(0x25d):_0x362586?_0x387fea(0x231)+_0x7f680d[_0x387fea(0x2bf)]('el-GR')+_0x387fea(0x234):_0x387fea(0x25a)+_0x7f680d[_0x387fea(0x2bf)](_0x387fea(0x2af))+_0x387fea(0x221)+_0x190e81[_0x387fea(0x2bf)](_0x387fea(0x2af))+_0x387fea(0x25d)),_0x176002+=r2(_0x387fea(0x273),_0x488bf3?_0x387fea(0x215)+_0x4e8f04+'μ\x20≥\x20'+_0x32c187+'μ':_0x387fea(0x226)+_0x4e8f04+_0x387fea(0x289)+_0x32c187+'μ');if(_0x2f453d)_0x176002+=r2(_0x387fea(0x284),_0x1a1ce9?_0x387fea(0x215)+_0x3e7634+_0x387fea(0x237):_0x387fea(0x226)+_0x3e7634+_0x387fea(0x270));_0x176002+=r2('Απαιτούμενο\x20Πρόσωπο',_0x2f453d?_0x387fea(0x2b3):_0x387fea(0x244));if(_0x2f453d)_0x176002+=r2(_0x387fea(0x296),_0x387fea(0x1d9));}if(_0x24e79c){_0x176002+=s2(_0x387fea(0x216)),_0x176002+=r2(_0x387fea(0x1d7),_0x347e3b[_0x387fea(0x1fc)]),_0x176002+=r2(_0x387fea(0x276),_0x347e3b['sd']),_0x176002+=r2(_0x387fea(0x253),_0x347e3b[_0x387fea(0x26c)]?_0x347e3b['kalPct']+'%':'—'),_0x176002+=r2('Δομήσιμη\x20Επιφάνεια',_0x1a9b43!=null&&_0x1a9b43>0x0?_0x387fea(0x2b0)+_0x1a9b43['toFixed'](0x2)+_0x387fea(0x234):'—'),_0x176002+=r2(_0x387fea(0x230),_0x35913b!=null&&_0x35913b>0x0?_0x35913b[_0x387fea(0x2b4)](0x2)+_0x387fea(0x2c2):'—'),_0x176002+=r2('Μέγιστο\x20Ύψος\x20/\x20Όροφοι',_0x347e3b[_0x387fea(0x1e3)]);if(_0x5cad5a===_0x387fea(0x2d1)&&_0x7f680d>=0xfa0){const _0x3bb48d=_0x7f680d<=0x1f40?_0x387fea(0x267)+_0x7f680d[_0x387fea(0x2bf)](_0x387fea(0x2af))+_0x387fea(0x210):_0x387fea(0x1f8)+_0x7f680d['toLocaleString'](_0x387fea(0x2af))+'\x20–\x208.000)\x20×\x200,009';_0x176002+=r2(_0x387fea(0x243),_0x3bb48d);}}if(_0x2841aa){_0x176002+=s2(_0x387fea(0x1c0)),_0x176002+=r2(_0x387fea(0x1da),_0x132abd[_0x387fea(0x202)]+(_0x132abd[_0x387fea(0x208)]?_0x387fea(0x281)+_0x132abd[_0x387fea(0x208)]+_0x387fea(0x2ab):'')),_0x176002+=r2('Αποστ.\x20—\x20από\x20ΟΡΙΟ\x20γηπέδου\x20(πλάγια)',_0x132abd['orio']);if(_0x132abd[_0x387fea(0x278)]&&_0x132abd['ktir']!=='—')_0x176002+=r2(_0x387fea(0x20f),_0x132abd['ktir']);_0x176002+=r2(_0x387fea(0x2cb),_0x387fea(0x2d0)),_0x176002+=r2('💧\x20Ρέμα\x20χωρίς\x20οριογραμμές',_0x387fea(0x2a0)),_0x176002+=r2(_0x387fea(0x219),_0x387fea(0x233)),_0x176002+=r2(_0x387fea(0x1df),_0x387fea(0x299));}if(_0x2575c0){_0x176002+=s2('ΣΤ.\x20ΝΟΜΟΘΕΣΙΑ\x20&\x20ΑΝΑΦΟΡΑ');const _0xeeab43=_0x2d7058?'Ν.3937/2011\x20αρθ.20\x20|\x20':_0x362586?_0x387fea(0x254):'';_0x176002+=_0x387fea(0x2b6)+_0xeeab43+_0x347e3b[_0x387fea(0x1e6)]+_0x387fea(0x21d);}_0x176002+=_0x387fea(0x22a),el(_0x387fea(0x2b9))[_0x387fea(0x1e5)]=_0x176002;}function s2(_0x58e6f7){const _0x21d417=_0x2eb146;return _0x21d417(0x28a)+_0x58e6f7+'</td></tr>';}function r2(_0x209c3a,_0x36786d){const _0x4af085=_0x2eb146;return _0x4af085(0x283)+_0x209c3a+_0x4af085(0x209)+_0x36786d+_0x4af085(0x291);}function chk(_0x2058fc){const _0x20e567=el(_0x2058fc);return _0x20e567?_0x20e567['checked']:!![];}function printCAD(){const _0x5ecbbc=_0x2eb146,_0x1fdef2=el(_0x5ecbbc(0x2b9))[_0x5ecbbc(0x1e5)],_0x323988=window[_0x5ecbbc(0x27d)]('','_blank');_0x323988[_0x5ecbbc(0x1fa)]['write'](_0x5ecbbc(0x258)+_0x1fdef2+_0x5ecbbc(0x297)),_0x323988[_0x5ecbbc(0x1fa)]['close'](),setTimeout(()=>_0x323988[_0x5ecbbc(0x1d4)](),0x190);}function copyCADText(_0x4bfa53){const _0x4aaa76=_0x2eb146,_0x4fc002=el(_0x4aaa76(0x2b9))['querySelectorAll']('tr');let _0x2a12b1='';_0x4fc002[_0x4aaa76(0x1f1)](_0xf78acb=>{const _0x54472a=_0x4aaa76;_0x2a12b1+=Array['from'](_0xf78acb[_0x54472a(0x232)]('td'))['map'](_0x4625c3=>_0x4625c3[_0x54472a(0x266)][_0x54472a(0x1f2)]())['join']('\x09')+'\x0a';}),navigator[_0x4aaa76(0x298)][_0x4aaa76(0x245)](_0x2a12b1)[_0x4aaa76(0x1d3)](()=>{const _0x58c61c=_0x4aaa76,_0x4b78b4=_0x4bfa53[_0x58c61c(0x25e)],_0x117414=_0x4b78b4[_0x58c61c(0x1e5)];_0x4b78b4['innerHTML']='✅\x20Αντιγράφηκε!',setTimeout(()=>_0x4b78b4[_0x58c61c(0x1e5)]=_0x117414,0x7d0);});}function copyResults(){const _0x2f79b0=_0x2eb146,_0x5ba848=_0x2f79b0(0x26a)+el(_0x2f79b0(0x1e4))[_0x2f79b0(0x21a)]+_0x2f79b0(0x229)+el(_0x2f79b0(0x1c1))['textContent']+_0x2f79b0(0x271)+el(_0x2f79b0(0x1c9))[_0x2f79b0(0x24d)]+_0x2f79b0(0x29c)+el(_0x2f79b0(0x26b))['textContent']+_0x2f79b0(0x238)+el(_0x2f79b0(0x272))[_0x2f79b0(0x24d)]+_0x2f79b0(0x2b2)+el('res-axon')['textContent']+_0x2f79b0(0x269)+el(_0x2f79b0(0x217))[_0x2f79b0(0x24d)];navigator[_0x2f79b0(0x298)][_0x2f79b0(0x245)](_0x5ba848);}function filterTable(){const _0x10a9e7=_0x2eb146,_0x525534=el('search-input')['value'][_0x10a9e7(0x20a)]();document[_0x10a9e7(0x232)](_0x10a9e7(0x288))[_0x10a9e7(0x1f1)](_0x4a6b87=>{const _0x3da2d7=_0x10a9e7;_0x4a6b87['style'][_0x3da2d7(0x259)]=_0x4a6b87[_0x3da2d7(0x24d)][_0x3da2d7(0x20a)]()[_0x3da2d7(0x1e9)](_0x525534)?'':_0x3da2d7(0x264);});}function switchTab(_0x35ad73){const _0x48f52a=_0x2eb146,_0xa65e7e=[_0x48f52a(0x1ea),'table',_0x48f52a(0x1fe),'formula','cad'];document[_0x48f52a(0x232)](_0x48f52a(0x227))[_0x48f52a(0x1f1)]((_0x2c1c93,_0x158e3a)=>_0x2c1c93[_0x48f52a(0x241)][_0x48f52a(0x282)](_0x48f52a(0x251),_0xa65e7e[_0x158e3a]===_0x35ad73)),document[_0x48f52a(0x232)](_0x48f52a(0x21f))[_0x48f52a(0x1f1)](_0x1506d3=>_0x1506d3[_0x48f52a(0x241)][_0x48f52a(0x206)]('active')),el(_0x48f52a(0x25c)+_0x35ad73)[_0x48f52a(0x241)][_0x48f52a(0x2c8)](_0x48f52a(0x251));if(_0x35ad73===_0x48f52a(0x29f))renderCAD();}function el(_0x46bd33){const _0x23857d=_0x2eb146;return document[_0x23857d(0x1de)](_0x46bd33);}function set(_0x31f3ce,_0x2a6bd3){const _0x50b3b4=_0x2eb146,_0x3b1982=el(_0x31f3ce);if(_0x3b1982)_0x3b1982[_0x50b3b4(0x24d)]=_0x2a6bd3;}function v(_0x3579f2){const _0x10abff=el(_0x3579f2);return _0x10abff?_0x10abff['value']:'';}function fErr(_0x44dda0,_0x5c105f,_0x3a1363){const _0x502a5c=_0x2eb146,_0x990389=el(_0x44dda0),_0x502cdf=el(_0x5c105f);if(!_0x990389||!_0x502cdf)return;_0x990389[_0x502a5c(0x241)][_0x502a5c(0x282)](_0x502a5c(0x2c3),_0x3a1363),_0x502cdf[_0x502a5c(0x211)]['display']=_0x3a1363?_0x502a5c(0x1d6):_0x502a5c(0x264);}document[_0x2eb146(0x205)](_0x2eb146(0x240),()=>{const _0xf9c066=_0x2eb146;el('cad-date')[_0xf9c066(0x21a)]=new Date()[_0xf9c066(0x2cc)]('el-GR'),calculate(),calcFormula();});</script>
+</body>
+</html>
